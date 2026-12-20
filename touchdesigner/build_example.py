@@ -7,7 +7,8 @@ Textport (with <repo> replaced by this repository's path):
     build_and_save(op("/project1"), r"<repo>/touchdesigner/StreamTurbo.tox")
 
 The component sends a picture to StreamTurbo over NDI or Spout, receives the Output Frames back, drives
-Settings over OSC, shows status, and measures Round-trip Latency.
+Settings over OSC, shows status, and measures Round-trip Latency. Its promoted Python API (EXTENSION) does the same
+from scripts: op('StreamTurbo').Set(strength=0.5).
 """
 
 # ruff: noqa: F821  (operator types such as baseCOMP are globals inside TouchDesigner)
@@ -143,6 +144,60 @@ def onFrameStart(frame):
 """
 
 
+EXTENSION = r"""
+# The component's Python API, promoted so it is called on the component itself, for example
+# op('StreamTurbo').Set(strength=0.5). Every call sends OSC to StreamTurbo, which reports the change back, so the
+# component's parameters follow.
+import json
+
+
+class StreamTurboExt:
+    def __init__(self, owner):
+        self.owner = owner
+
+    def _send(self, address, *values):
+        args = [int(v) if isinstance(v, bool) else v for v in values]  # a toggle as 0 or 1
+        self.owner.op("oscout").sendOSC("/streamturbo/" + address, args)
+
+    def Set(self, path=None, value=None, **settings):
+        '''Changes Settings: Set(strength=0.5, seed=3), or Set("source/transport", "spout") for any Setting path.'''
+        if path is not None:
+            self._send(path.strip("/"), value)
+        for name, item in settings.items():
+            self._send(name, item)
+
+    def Prompt(self, text):
+        '''Replaces the whole Prompt Blend with one prompt.'''
+        self._send("prompt", text)
+
+    def Prompts(self, blend):
+        '''Replaces the Prompt Blend: a list of prompts, (text, weight) pairs, or {"text", "weight"} dicts.'''
+        items = []
+        for entry in blend:
+            if isinstance(entry, str):
+                items.append({"text": entry, "weight": 1})
+            elif isinstance(entry, dict):
+                items.append({"text": entry["text"], "weight": entry.get("weight", 1)})
+            else:
+                text, weight = entry
+                items.append({"text": text, "weight": weight})
+        self._send("prompts", json.dumps(items, ensure_ascii=False))
+
+    def RecallPreset(self, name):
+        self._send("preset/recall", name)
+
+    def SavePreset(self, name):
+        self._send("preset/save", name)
+
+    def Sync(self):
+        '''Asks StreamTurbo to report every Setting again.'''
+        self._send("sync")
+
+    def MeasureLatency(self):
+        self.owner.op("latency").module.start()
+"""
+
+
 def _set(target, **values):
     for name, value in values.items():
         pars = target.pars(name)
@@ -260,6 +315,13 @@ def build(parent_comp, name="StreamTurbo"):
     latency.text = LATENCY
     _set(latency, framestart=True)
 
+    extension = comp.create(textDAT, "streamturbo_ext")
+    extension.text = EXTENSION
+    comp.par.ext0object = "op('./streamturbo_ext').module.StreamTurboExt(me)"
+    comp.par.ext0name = "StreamTurbo"
+    comp.par.ext0promote = True
+    comp.initializeExtensions()
+
     _layout(comp)
     for node in (ndi_out, spout_out, received):  # viewers keep the senders and receivers cooking every frame
         node.viewer = True
@@ -274,7 +336,7 @@ def _layout(comp):
         ["ndi_in", "spout_in"],
         ["received_select", "analyze", "brightness"],
         ["out1"],
-        ["oscout", "oscin", "oscin_callbacks", "parameters_to_osc", "latency"],
+        ["oscout", "oscin", "oscin_callbacks", "parameters_to_osc", "latency", "streamturbo_ext"],
     ]
     for x, names in enumerate(columns):
         for y, name in enumerate(names):

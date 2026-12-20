@@ -27,6 +27,7 @@ StreamTurbo 是給 TouchDesigner 使用的即時影像生成 Runtime，只支援
 | 作業系統 | Windows 10 / 11 x64 |
 | 顯示卡 | NVIDIA RTX 20 系列（Turing）以上，VRAM 4 GB 以上；建議 8 GB 以上，4–6 GB 會自動進入 [Low-VRAM Mode](#low-vram-mode) |
 | 驅動程式 | 580 以上 |
+| TouchDesigner | TD_BUILD（只用到範例元件時需要；舊版不維護） |
 | 其他 | git |
 
 不需要另外安裝 Python、CUDA Toolkit、Visual Studio、NDI Tools 或 Node.js。
@@ -36,7 +37,7 @@ StreamTurbo 是給 TouchDesigner 使用的即時影像生成 Runtime，只支援
 下載最新的正式版本（版本號見 [Releases](https://github.com/tedliou/StreamTurbo/releases/latest)）：
 
 ```bat
-git clone --branch v1.0.0 https://github.com/tedliou/StreamTurbo.git
+git clone --branch v1.1.0 https://github.com/tedliou/StreamTurbo.git
 cd StreamTurbo
 start.cmd
 ```
@@ -61,11 +62,11 @@ start.cmd
 
 ```bat
 git fetch --tags
-git checkout v1.0.0
+git checkout v1.1.0
 start.cmd
 ```
 
-把 `v1.0.0` 換成要更新到的版本。自己存的 Preset（`presets\`）、上次的 Settings（`last-settings.toml`）、模型和 TensorRT Engine 都不在 git 裡，更新時會保留；需要的 Engine 若有變動，會自動只重建缺的部分。
+把 `v1.1.0` 換成要更新到的版本。自己存的 Preset（`presets\`）、上次的 Settings（`last-settings.toml`）、模型和 TensorRT Engine 都不在 git 裡，更新時會保留；需要的 Engine 若有變動，會自動只重建缺的部分。
 
 ## `streamturbo doctor`
 
@@ -279,7 +280,21 @@ Web Panel 和 OSC 共用同一份 Settings，任一邊的變更另一邊都看�
 - 在 Status 頁看來源狀態、每秒格數和生成時間
 - 按 Measure Latency 量測 Round-trip Latency
 
-元件有輸入時送出輸入的畫面，沒有時送出動態測試畫面；輸出是 StreamTurbo 回傳的畫面。它由 [`touchdesigner/build_example.py`](touchdesigner/build_example.py) 產生，修改時改這個檔案再重新產生。
+元件有輸入時送出輸入的畫面，沒有時送出動態測試畫面；輸出是 StreamTurbo 回傳的畫面。
+
+**Python**：元件提供 Python 方法，在 Text DAT、Execute DAT 或 Textport 裡直接呼叫，每個方法都經 OSC 送出，StreamTurbo 回報後元件的參數也會跟著更新：
+
+```python
+st = op('StreamTurbo')
+st.Set(strength=0.5, seed=3)              # 參數名稱就是 OSC 位址 /streamturbo/ 後面的路徑
+st.Set('source/transport', 'spout')       # 有斜線的路徑用字串
+st.Prompt('glass city at night')          # 一個提示詞，取代整個 Prompt Blend
+st.Prompts(['ice', ('fire', 0.5)])        # Prompt Blend：提示詞，或（提示詞, 權重）
+st.RecallPreset('Glass')
+st.SavePreset('Mine')
+st.Sync()                                 # 要求 StreamTurbo 重送所有 Settings
+st.MeasureLatency()
+```它由 [`touchdesigner/build_example.py`](touchdesigner/build_example.py) 產生，修改時改這個檔案再重新產生。
 
 **Round-trip Latency**：Measure Latency 讓元件在黑畫面和白畫面之間切換，計時到回傳畫面的亮度跟著改變，重複 10 次取平均。量的是目前的 Settings，包含生成時間。RTX 3070（功率上限 162 W）、Glass Preset、1024×768 的參考值：
 
