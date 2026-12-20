@@ -10,13 +10,16 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: astral-sh/setup-uv@v7
         with:
@@ -59,3 +62,37 @@ jobs:
 
       - name: Pytest
         run: uv run --no-sync pytest -m "not gpu"
+
+  # The only required check. It fails when a job it needs failed or was
+  # cancelled, and is not reported red when a newer push cancelled the run.
+  ci:
+    if: ${{ !cancelled() }}
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          case "$RESULTS" in
+            *failure*|*cancelled*) exit 1 ;;
+          esac
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+
+  # Merging is releasing: when main passes ci and the version in pyproject.toml
+  # has no tag yet, tag this commit and publish its CHANGELOG section.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Publish the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/release.sh

@@ -1,6 +1,6 @@
 name: 功能建議
 description: 新功能或改善現有功能的想法
-labels: [enhancement, needs-triage]
+labels: [enhancement]
 body:
   - type: textarea
     id: problem
