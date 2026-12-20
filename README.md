@@ -285,14 +285,14 @@ Web Panel 和 OSC 共用同一份 Settings，任一邊的變更另一邊都看�
 **Python**：元件提供 Python 方法，在 Text DAT、Execute DAT 或 Textport 裡直接呼叫，每個方法都經 OSC 送出，StreamTurbo 回報後元件的參數也會跟著更新：
 
 ```python
-st = op('StreamTurbo')
-st.Set(strength=0.5, seed=3)              # 參數名稱就是 OSC 位址 /streamturbo/ 後面的路徑
-st.Set('source/transport', 'spout')       # 有斜線的路徑用字串
-st.Prompt('glass city at night')          # 一個提示詞，取代整個 Prompt Blend
-st.Prompts(['ice', ('fire', 0.5)])        # Prompt Blend：提示詞，或（提示詞, 權重）
-st.RecallPreset('Glass')
-st.SavePreset('Mine')
-st.Sync()                                 # 要求 StreamTurbo 重送所有 Settings
+st = op("StreamTurbo")
+st.Set(strength=0.5, seed=3)  # 參數名稱就是 OSC 位址 /streamturbo/ 後面的路徑
+st.Set("source/transport", "spout")  # 有斜線的路徑用字串
+st.Prompt("glass city at night")  # 一個提示詞，取代整個 Prompt Blend
+st.Prompts(["ice", ("fire", 0.5)])  # Prompt Blend：提示詞，或（提示詞, 權重）
+st.RecallPreset("Glass")
+st.SavePreset("Mine")
+st.Sync()  # 要求 StreamTurbo 重送所有 Settings
 st.MeasureLatency()
 ```
 
