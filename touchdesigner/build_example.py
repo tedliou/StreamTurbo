@@ -3,7 +3,7 @@
 The .tox in this folder is the result; this script is its readable, diffable source. To regenerate it, run in the
 Textport (with <repo> replaced by this repository's path):
 
-    exec(open(r"<repo>/touchdesigner/build_example.py").read())
+    exec(open(r"<repo>/touchdesigner/build_example.py", encoding="utf-8").read())
     build_and_save(op("/project1"), r"<repo>/touchdesigner/StreamTurbo.tox")
 
 The component sends a picture to StreamTurbo over NDI or Spout, receives the Output Frames back, drives

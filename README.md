@@ -294,16 +294,18 @@ st.RecallPreset('Glass')
 st.SavePreset('Mine')
 st.Sync()                                 # 要求 StreamTurbo 重送所有 Settings
 st.MeasureLatency()
-```它由 [`touchdesigner/build_example.py`](touchdesigner/build_example.py) 產生，修改時改這個檔案再重新產生。
+```
+
+元件由 [`touchdesigner/build_example.py`](touchdesigner/build_example.py) 產生，修改時改這個檔案再重新產生。
 
 **Round-trip Latency**：Measure Latency 讓元件在黑畫面和白畫面之間切換，計時到回傳畫面的亮度跟著改變，重複 10 次取平均。量的是目前的 Settings，包含生成時間。RTX 3070（功率上限 162 W）、Glass Preset、1024×768 的參考值：
 
 | Transport | 平均 | 最小 | 最大 |
 |---|---|---|---|
-| NDI | 555–579 ms | 433 ms | 694 ms |
-| Spout | 441 ms | 344 ms | 709 ms |
+| NDI | 435 ms | 418 ms | 474 ms |
+| Spout | 301 ms | 202 ms | 374 ms |
 
-這是 M2（PyTorch Backend）時的量測，那時生成約 230 ms 一格（約 4.4 fps），延遲大部分來自生成本身和等待中的影格。改用 TensorRT 後的生成速度見 `streamturbo bench`。
+這是 TensorRT Backend、TouchDesigner 2025.33550 的量測（1.1.0），生成約 8–9 fps，延遲大部分來自生成本身和等待中的影格。
 
 已知限制：Spout 沒有開啟 frame counting 時，StreamTurbo 無法分辨畫面是否更新。這時把 TouchDesigner 的 Spout Out 設為 inactive，狀態仍會顯示 `live`；刪除 Spout Out TOP 才會變成 `lost`。frame counting 是 Spout 的全系統設定（SpoutSettings 工具），StreamTurbo 不會改動它。
 
