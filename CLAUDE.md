@@ -2,7 +2,7 @@
 
 用 [whetstone](https://github.com/tedliou/whetstone) 開發：`/align` → `/specify` → `/implement` → `/deliver`。spec 是 draft PR，不開 issue；用語在 `GLOSSARY.md`，架構決策在 `docs/adr/`。
 
-- 一份 spec 一條分支、一個 PR，目標是 `main`，squash merge，PR 標題用 Conventional Commits。`main` 只能經 PR 改動，必要檢查是 CI 的 `ci` job。
+- 一份 spec 一條分支、一個 PR，目標是 `main`，squash merge，PR 標題用 Conventional Commits。`main` 只能經 PR 改動，必要檢查是 CI 的 `ci` job 與審核閘門 `gate / gate`（Whetstone 的 `docs/gate.md`）。閘門核准後由 auto-merge 合併，session 只把 PR 標成 ready，不自己合併。
 - 檢查指令與發版流程在 `CONTRIBUTING.md`。合併就是發版：只有使用者要求發版時才改版號。
 - 需要 GPU 或 TouchDesigner 的驗證（`pytest -m gpu`、重建 `touchdesigner/StreamTurbo.tox`、實機測試）在作者的 Windows 電腦上做。TouchDesigner 範例元件只對齊作者目前使用的版本，舊版不維護。
 
