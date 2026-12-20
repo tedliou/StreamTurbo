@@ -27,7 +27,7 @@ StreamTurbo 是給 TouchDesigner 使用的即時影像生成 Runtime，只支援
 | 作業系統 | Windows 10 / 11 x64 |
 | 顯示卡 | NVIDIA RTX 20 系列（Turing）以上，VRAM 4 GB 以上；建議 8 GB 以上，4–6 GB 會自動進入 [Low-VRAM Mode](#low-vram-mode) |
 | 驅動程式 | 580 以上 |
-| TouchDesigner | TD_BUILD（只用到範例元件時需要；舊版不維護） |
+| TouchDesigner | 2025.33550（只用到範例元件時需要；舊版不維護） |
 | 其他 | git |
 
 不需要另外安裝 Python、CUDA Toolkit、Visual Studio、NDI Tools 或 Node.js。
