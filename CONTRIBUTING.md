@@ -3,7 +3,7 @@
 ## 開始之前
 
 - 用語以 [GLOSSARY.md](GLOSSARY.md) 為準，架構決策記在 [docs/adr/](docs/adr/)。
-- 先開 Issue 討論，再開 Pull Request。Issue 的標籤與分流方式見 [docs/agents/triage-labels.md](docs/agents/triage-labels.md)。
+- 錯誤回報與功能建議請開 Issue；維護者用 [whetstone](https://github.com/tedliou/whetstone) 開發，規格寫在 draft Pull Request 裡。
 - 錯誤回報請用 Issue 範本，並附上 `streamturbo doctor` 的輸出。
 
 ## 開發環境與檢查
@@ -21,33 +21,18 @@ uv run pytest -m "not gpu"
 
 ## 分支與 Pull Request
 
-- 一個 Issue 一個分支、一個 Pull Request，描述裡寫 `Closes #編號`。
-- `main` 受分支規則保護：只能經 Pull Request 合併，且 CI 的 `check` 必須通過。
-- Commit 訊息用英文的 [Conventional Commits](https://www.conventionalcommits.org/)，例如 `feat: …`、`fix: …`、`docs: …`。
+- 一個變更一條分支、一個 Pull Request，目標是 `main`。
+- `main` 受分支規則保護：只能經 Pull Request 合併，且 CI 的 `ci` 必須通過。合併方式是 squash，所以 Pull Request 標題用英文的 [Conventional Commits](https://www.conventionalcommits.org/)，例如 `feat: …`、`fix: …`、`docs: …`。
 
 ## 發布流程
 
-版本號依照 [Semantic Versioning](https://semver.org/lang/zh-TW/)，公開介面的定義見 [CHANGELOG.md](CHANGELOG.md) 開頭。本 repo 開啟了 immutable releases：發布後的 tag 與 release 無法移動或重用，發錯版本只能再發下一版修正。
+合併就是發布。版本號依照 [Semantic Versioning](https://semver.org/lang/zh-TW/)，公開介面的定義見 [CHANGELOG.md](CHANGELOG.md) 開頭。`v*` tag 受規則保護，發布後無法刪除或移動，發錯版本只能再發下一版修正。
 
-1. 開一個發布用的分支，更新：
-   - `pyproject.toml` 的 `version`，再執行 `uv lock` 更新 `uv.lock`
-   - `web/package.json` 的 `version`（`npm version X.Y.Z --no-git-tag-version`）
-   - `CHANGELOG.md`：把 `[Unreleased]` 的內容移到新版本，並更新底部的比較連結
-   - `README.md` 安裝與更新章節裡的 tag
-2. 開 Pull Request，CI 通過後合併。
-3. 在合併後的 `main` 上建立附註 tag 並推送：
+發布用的 Pull Request 一併更新：
 
-   ```bat
-   git switch main
-   git pull --ff-only
-   git tag -a vX.Y.Z -m "StreamTurbo vX.Y.Z"
-   git push origin vX.Y.Z
-   ```
+- `pyproject.toml` 的 `version`，再執行 `uv lock` 更新 `uv.lock`
+- `web/package.json` 的 `version`（`npm version X.Y.Z --no-git-tag-version`）
+- `CHANGELOG.md`：把 `[Unreleased]` 的內容移到新版本，並更新底部的比較連結
+- `README.md` 安裝與更新章節裡的 tag
 
-4. 以該版本的 CHANGELOG 內容建立 GitHub Release：
-
-   ```bat
-   gh release create vX.Y.Z --verify-tag --title "StreamTurbo vX.Y.Z" --notes-file 版本說明.md
-   ```
-
-`v*` tag 受規則保護，無法刪除或移動。
+合併後，CI 在 `main` 上通過時，`release` job 發現 `vX.Y.Z` 還沒有 tag，就在合併的 commit 上建立 tag，並以 CHANGELOG 的該版段落建立 GitHub Release。不改版號的合併不會發布。

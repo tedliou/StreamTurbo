@@ -1,6 +1,6 @@
 name: 錯誤回報
 description: StreamTurbo 無法啟動、當機、畫面不對或效能異常
-labels: [bug, needs-triage]
+labels: [bug]
 body:
   - type: textarea
     id: what-happened

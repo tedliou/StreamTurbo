@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+### 新增
+
+- **TouchDesigner 範例元件的 Python 方法**：`op('StreamTurbo').Set(strength=0.5)`、`Prompt`、`Prompts`、`RecallPreset`、`SavePreset`、`Sync`、`MeasureLatency`，在 TouchDesigner 的 Python 裡直接控制 StreamTurbo，不必自己組 OSC 訊息。
+
+### 變更
+
+- **TouchDesigner 範例元件**以新版 TouchDesigner 重新建置，只支援 README 需求表列的版本。
+- 合併進 `main` 即發布：CI 在 `main` 通過後自動建立版本 tag 與 GitHub Release。
+
 ## [1.0.0] - 2026-10-24
 
 第一個正式版本。StreamTurbo 是從 StreamDiffusion 獨立出來重寫的專案（[ADR-0009](docs/adr/0009-independent-fork.md)），不相容於上游。
@@ -23,5 +34,6 @@
 - **TouchDesigner 範例元件**：`touchdesigner/StreamTurbo.tox`，切換 NDI 或 Spout、調整 Prompt 與 strength、量測 Round-trip Latency。
 - **`streamturbo bench`**：量測每秒格數、生成時間、峰值 VRAM 與功耗，並可跑品質/速度矩陣。
 
-[Unreleased]: https://github.com/tedliou/StreamTurbo/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tedliou/StreamTurbo/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tedliou/StreamTurbo/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/tedliou/StreamTurbo/releases/tag/v1.0.0
