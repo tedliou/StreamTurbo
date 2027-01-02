@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publishes the version in pyproject.toml as tag vX.Y.Z and a GitHub Release,
 # with the matching CHANGELOG.md section as its notes.
-# Does nothing when the tag already exists. CI runs it after main passes.
+# Does nothing when the tag already exists. CI runs it on main after a merge.
 set -eu
 cd "$(dirname "$0")/.." || exit 1
 version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' pyproject.toml | head -n 1)"

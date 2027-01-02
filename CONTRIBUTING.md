@@ -22,7 +22,7 @@ uv run pytest -m "not gpu"
 ## 分支與 Pull Request
 
 - 一個變更一條分支、一個 Pull Request，目標是 `main`。
-- `main` 受分支規則保護：只能經 Pull Request 合併，且 CI 的 `ci` 必須通過。合併方式是 squash，所以 Pull Request 標題用英文的 [Conventional Commits](https://www.conventionalcommits.org/)，例如 `feat: …`、`fix: …`、`docs: …`。
+- `main` 受分支規則保護：只能經 Pull Request 合併，且 CI 的 `ci` 必須通過、分支必須是最新的。合併後的內容就是測過的內容，所以 `main` 上不再重測。合併方式是 squash，所以 Pull Request 標題用英文的 [Conventional Commits](https://www.conventionalcommits.org/)，例如 `feat: …`、`fix: …`、`docs: …`。
 
 ## 發布流程
 
@@ -35,4 +35,4 @@ uv run pytest -m "not gpu"
 - `CHANGELOG.md`：把 `[Unreleased]` 的內容移到新版本，並更新底部的比較連結
 - `README.md` 安裝與更新章節裡的 tag
 
-合併後，CI 在 `main` 上通過時，`release` job 發現 `vX.Y.Z` 還沒有 tag，就在合併的 commit 上建立 tag，並以 CHANGELOG 的該版段落建立 GitHub Release。不改版號的合併不會發布。
+合併後，`release` job 發現 `vX.Y.Z` 還沒有 tag，就在合併的 commit 上建立 tag，並以 CHANGELOG 的該版段落建立 GitHub Release。不改版號的合併不會發布。
