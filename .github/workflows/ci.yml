@@ -12,8 +12,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The checks run on pull requests only. The ruleset of main requires a branch to be up to date
+# before merging, so the merged tree is the tree that passed.
 jobs:
   check:
+    if: github.event_name == 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -66,7 +69,7 @@ jobs:
   # The only required check. It fails when a job it needs failed or was
   # cancelled, and is not reported red when a newer push cancelled the run.
   ci:
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     needs: [check]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -78,11 +81,10 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
 
-  # Merging is releasing: when main passes ci and the version in pyproject.toml
+  # Merging is releasing: when the version in pyproject.toml
   # has no tag yet, tag this commit and publish its CHANGELOG section.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [ci]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
